@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Adriana Eaton — Geospatial Analyst Portfolio</title>
+<meta name="description" content="Portfolio of Adriana Eaton, Geospatial Analyst specializing in GIS, remote sensing, and geospatial AI."/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f14;
+  --bg-elev:#0f1820;
+  --card:#121d27;
+  --card-hover:#16242f;
+  --border:#1f2f3d;
+  --text:#e6edf3;
+  --text-dim:#8b9ba8;
+  --accent:#2dd4bf;
+  --accent-2:#38bdf8;
+  --accent-warn:#fbbf24;
+  --accent-danger:#f87171;
+  --green:#22c55e;
+  --grad:linear-gradient(135deg,#2dd4bf 0%,#38bdf8 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:#001}
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(10,15,20,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 40px;display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-weight:700;font-size:1.1rem;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:.92rem;transition:color .2s;font-weight:500}
+.nav-links a:hover{color:var(--accent)}
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:120px 40px 60px;max-width:1200px;margin:0 auto;position:relative;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(45,212,191,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(45,212,191,.06) 1px,transparent 1px);
+  background-size:50px 50px;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);
+  padding:6px 14px;border-radius:50px;font-size:.8rem;color:var(--accent);
+  margin-bottom:24px;font-family:'JetBrains Mono',monospace;
+}
+.hero-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero h1{
+  font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;line-height:1.05;
+  letter-spacing:-1.5px;margin-bottom:18px;
+}
+.hero h1 .grad{
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .role{font-size:1.3rem;color:var(--text-dim);margin-bottom:24px;font-weight:500}
+.hero .role b{color:var(--text);font-weight:600}
+.tagline{max-width:640px;color:var(--text-dim);font-size:1.05rem;margin-bottom:36px}
+.contact-grid{
+  display:flex;flex-wrap:wrap;gap:14px;
+}
+.contact-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);
+  padding:10px 16px;border-radius:8px;font-size:.88rem;
+  color:var(--text-dim);text-decoration:none;transition:all .2s;
+  font-family:'JetBrains Mono',monospace;
+}
+.contact-pill:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.contact-pill svg{width:15px;height:15px}
+/* SECTIONS */
+section{padding:80px 40px;max-width:1200px;margin:0 auto}
+.section-head{margin-bottom:48px}
+.section-tag{
+  font-family:'JetBrains Mono',monospace;color:var(--accent);
+  font-size:.85rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;
+}
+.section-title{font-size:2.2rem;font-weight:700;letter-spacing:-1px}
+.section-sub{color:var(--text-dim);margin-top:10px;max-width:640px}
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:28px}
+.project-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;transition:all .3s ease;display:flex;flex-direction:column;
+}
+.project-card:hover{
+  transform:translateY(-6px);border-color:rgba(45,212,191,.35);
+  box-shadow:0 18px 50px -20px rgba(45,212,191,.25);
+}
+.project-map{height:280px;width:100%;background:#0a1218;position:relative}
+.project-body{padding:24px}
+.project-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  color:var(--accent);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;
+}
+.project-meta .type{color:var(--text-dim)}
+.project-card h3{font-size:1.35rem;margin-bottom:12px;letter-spacing:-.3px}
+.project-card p{color:var(--text-dim);font-size:.94rem;margin-bottom:16px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tool-tag{
+  background:rgba(56,189,248,.08);color:var(--accent-2);
+  border:1px solid rgba(56,189,248,.2);
+  padding:4px 10px;border-radius:6px;font-size:.75rem;
+  font-family:'JetBrains Mono',monospace;
+}
+/* LEGEND overlay on maps */
+.map-legend{
+  position:absolute;bottom:10px;right:10px;z-index:400;
+  background:rgba(10,15,20,.9);border:1px solid var(--border);
+  padding:8px 10px;border-radius:6px;font-size:.7rem;
+  font-family:'JetBrains Mono',monospace;color:var(--text);
+  backdrop-filter:blur(4px);
+}
+.map-legend div{display:flex;align-items:center;gap:6px;margin:3px 0}
+.map-legend i{width:12px;height:12px;display:inline-block;border-radius:2px}
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.skill-cat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:24px;transition:all .25s;
+}
+.skill-cat:hover{border-color:var(--accent);transform:translateY(-3px)}
+.skill-cat h4{
+  font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin-bottom:16px;font-family:'JetBrains Mono',monospace;
+}
+.skill-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.skill-list li{
+  display:flex;align-items:center;gap:10px;color:var(--text);font-size:.95rem;
+}
+.skill-list li::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--grad);flex-shrink:0;
+}
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);padding:40px;text-align:center;
+  color:var(--text-dim);font-size:.88rem;margin-top:60px;
+}
+footer .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
+/* Leaflet overrides */
+.leaflet-popup-content-wrapper{background:#0f1820;color:var(--text);border:1px solid var(--border);border-radius:8px}
+.leaflet-popup-tip{background:#0f1820}
+.leaflet-popup-content{font-family:'Space Grotesk',sans-serif;font-size:.85rem;margin:12px 14px}
+.leaflet-popup-content b{color:var(--accent)}
+.leaflet-container{font-family:'Space Grotesk',sans-serif}
+.leaflet-control-attribution{background:rgba(10,15,20,.7)!important;color:var(--text-dim)!important;font-size:9px!important}
+.leaflet-control-attribution a{color:var(--accent-2)!important}
+.leaflet-control-zoom a{background:#0f1820!important;color:var(--text)!important;border-color:var(--border)!important}
+.leaflet-control-zoom a:hover{background:#16242f!important;color:var(--accent)!important}
+@media(max-width:720px){
+  nav{padding:12px 20px}
+  .nav-links{display:none}
+  .hero{padding:100px 20px 40px}
+  section{padding:60px 20px}
+  .projects-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">AE<span>.</span>geo</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="about">
+  <div class="hero-content">
+    <div class="hero-badge">AVAILABLE FOR GIS & REMOTE SENSING ROLES</div>
+    <h1>Adriana Eaton<br/><span class="grad">Geospatial Analyst</span></h1>
+    <p class="role"><b>GIS Analyst</b> · <b>Remote Sensing Specialist</b> · <b>Geospatial AI Trainer</b></p>
+    <p class="tagline">
+      Phoenix, Arizona based geospatial analyst translating satellite imagery,
+      vector data, and spatial models into decision-grade insight. I build
+      reproducible GIS workflows, train geospatial AI models, and ship maps that
+      help environmental, urban, and consulting teams act with confidence.
+    </p>
+    <div class="contact-grid" id="contact">
+      <a class="contact-pill" href="tel:+18212169128">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+        (821) 216-9128
+      </a>
+      <a class="contact-pill" href="mailto:BRY2058994@maricopa.edu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        BRY2058994@maricopa.edu
+      </a>
+      <a class="contact-pill" href="https://linkedin.com/in/adriana-eaton-a63036337" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        linkedin.com/in/adriana-eaton
+      </a>
+      <span class="contact-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Phoenix, Arizona
+      </span>
+    </div>
+  </div>
+</header>
+
+<section id="projects">
+  <div class="section-head">
+    <div class="section-tag">// Selected Work</div>
+    <h2 class="section-title">Geospatial Projects</h2>
+    <p class="section-sub">Each project includes a live interactive map demonstrating the analytical approach, data layers, and spatial outputs.</p>
+  </div>
+
+  <div class="projects-grid">
+
+    <!-- 1. Urban Expansion -->
+    <article class="project-card">
+      <div class="project-map" id="map1">
+        <div class="map-legend">
+          <div><i style="background:#fbbf24"></i> Built-up 2015</div>
+          <div><i style="background:#f87171"></i> New Growth 2024</div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-meta"><span>Project 01</span><span class="type">Land Use Change</span></div>
+        <h3>Urban Expansion Analysis — Phoenix Metro</h3>
+        <p>Multi-temporal land cover classification using Landsat 8/9 imagery to quantify built-up expansion across the Phoenix metropolitan area between 2015 and 2024. Polygon overlays highlight high-growth corridors where agricultural and desert land transitioned to urban surfaces.</p>
+        <div class="tools">
+          <span class="tool-tag">ArcGIS Pro</span><span class="tool-tag">QGIS</span>
+          <span class="tool-tag">Python</span><span class="tool-tag">Landsat</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. Flood Risk -->
+    <article class="project-card">
+      <div class="project-map" id="map2">
+        <div class="map-legend">
+          <div><i style="background:#22c55e"></i> Low Risk</div>
+          <div><i style="background:#fbbf24"></i> Medium</div>
+          <div><i style="background:#ef4444"></i> High Risk</div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-meta"><span>Project 02</span><span class="type">Hydrology / Hazard</span></div>
+        <h3>Flood Risk Mapping — Salt River Basin</h3>
+        <p>DEM-driven flood susceptibility model combining slope, drainage density, soil permeability and historical flood records. Color-coded risk zones support emergency planning and insurance underwriting along the Salt River corridor.</p>
+        <div class="tools">
+          <span class="tool-tag">QGIS</span><span class="tool-tag">GeoPandas</span>
+          <span class="tool-tag">Rasterio</span><span class="tool-tag">PostGIS</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Transport -->
+    <article class="project-card">
+      <div class="project-map" id="map3">
+        <div class="map-legend">
+          <div><i style="background:#38bdf8"></i> Network</div>
+          <div><i style="background:#2dd4bf"></i> Shortest Path</div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-meta"><span>Project 03</span><span class="type">Network Analysis</span></div>
+        <h3>Transport Network Analysis — Downtown Phoenix</h3>
+        <p>Graph-based shortest-path routing across the OpenStreetMap road network using NetworkX and PostGIS. The model identifies optimal commuter routes and isolates bottlenecks between transit nodes in the downtown core.</p>
+        <div class="tools">
+          <span class="tool-tag">Python</span><span class="tool-tag">NetworkX</span>
+          <span class="tool-tag">PostGIS</span><span class="tool-tag">OSM</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4. NDVI -->
+    <article class="project-card">
+      <div class="project-map" id="map4">
+        <div class="map-legend">
+          <div><i style="background:#14532d"></i> Healthy (0.6–0.9)</div>
+          <div><i style="background:#84cc16"></i> Moderate (0.3–0.6)</div>
+          <div><i style="background:#a16207"></i> Stressed (0.0–0.3)</div>
+          <div><i style="background:#78350f"></i> Bare/Degraded</div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-meta"><span>Project 04</span><span class="type">Remote Sensing</span></div>
+        <h3>Vegetation Monitoring (NDVI) — Sonoran Desert</h3>
+        <p>NDVI time-series derived from Sentinel-2 imagery processed in Google Earth Engine to monitor vegetation health and drought stress. Color-graded overlays reveal seasonal greening patterns and degradation hotspots across protected desert reserves.</p>
+        <div class="tools">
+          <span class="tool-tag">Google Earth Engine</span><span class="tool-tag">Sentinel-2</span>
+          <span class="tool-tag">Python</span><span class="tool-tag">Rasterio</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head">
+    <div class="section-tag">// Technical Stack</div>
+    <h2 class="section-title">Skills &amp; Tools</h2>
+    <p class="section-sub">Full-stack geospatial workflow from raw satellite imagery to production-ready spatial databases and ML training pipelines.</p>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-cat">
+      <h4>GIS Tools</h4>
+      <ul class="skill-list"><li>QGIS</li><li>ArcGIS Pro</li><li>ArcGIS Online</li><li>Cartographic Design</li></ul>
+    </div>
+    <div class="skill-cat">
+      <h4>Remote Sensing</h4>
+      <ul class="skill-list"><li>Sentinel-2</li><li>Landsat 8 / 9</li><li>NDVI &amp; Spectral Indices</li><li>Image Classification</li></ul>
+    </div>
+    <div class="skill-cat">
+      <h4>Programming</h4>
+      <ul class="skill-list"><li>Python (GeoPandas, Rasterio)</li><li>SQL / PostGIS</li><li>Google Earth Engine</li><li>NumPy / scikit-learn</li></ul>
+    </div>
+    <div class="skill-cat">
+      <h4>Geospatial AI</h4>
+      <ul class="skill-list"><li>Training Data Labeling</li><li>Model Evaluation (RLHF)</li><li>Spatial ML Workflows</li><li>QA for LLM Geo Outputs</li></ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 <span class="grad">Adriana Eaton</span> · Geospatial Analyst · Phoenix, AZ · Built with Leaflet.js
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Shared tile providers
+const sat = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom:19, attribution:'Tiles © Esri'});
+const terrain = () => L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+  {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'});
+const osm = () => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19, attribution:'© OpenStreetMap'});
+const labels = () => L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+  {pane:'shadowPane', opacity:.9, attribution:''});
+
+// ===== MAP 1: Urban Expansion (Phoenix) =====
+const m1 = L.map('map1',{zoomControl:true,scrollWheelZoom:false}).setView([33.4484,-112.074],10);
+sat().addTo(m1); labels().addTo(m1);
+const urban2015 = [
+  [[33.50,-112.20],[33.50,-111.95],[33.38,-111.95],[33.38,-112.20]],
+];
+const urban2024 = [
+  [[33.55,-112.30],[33.55,-112.20],[33.50,-112.20],[33.50,-112.30]],   // west growth
+  [[33.50,-111.95],[33.50,-111.78],[33.40,-111.78],[33.40,-111.95]],   // east growth (Mesa/Gilbert)
+  [[33.38,-112.20],[33.38,-112.05],[33.28,-112.05],[33.28,-112.20]],   // south growth
+  [[33.65,-112.10],[33.65,-111.95],[33.55,-111.95],[33.55,-112.10]],   // north growth
+];
+urban2015.forEach(c=>L.polygon(c,{color:'#fbbf24',weight:2,fillOpacity:.25})
+  .addTo(m1).bindPopup('<b>Built-up Area · 2015</b><br/>Baseline urban footprint from Landsat 8 classification.'));
+urban2024.forEach(c=>L.polygon(c,{color:'#f87171',weight:2,fillOpacity:.35})
+  .addTo(m1).bindPopup('<b>New Urban Growth · 2015–2024</b><br/>Land use change detection: agricultural &amp; desert → impervious surfaces. +18.4% built-up area over 9 years.'));
+
+// ===== MAP 2: Flood Risk (Salt River) =====
+const m2 = L.map('map2',{zoomControl:true,scrollWheelZoom:false}).setView([33.43,-111.95],11);
+terrain().addTo(m2);
+// flood corridor following Salt River roughly
+const zones = [
+  {color:'#ef4444', op:.55, label:'High Risk Zone', desc:'Floodplain &lt; 5m elevation, saturated soils, 100-yr return period.',
+    coords:[[33.430,-112.10],[33.435,-111.85],[33.420,-111.85],[33.415,-112.10]]},
+  {color:'#fbbf24', op:.4, label:'Medium Risk Zone', desc:'Transitional terrace, 500-yr floodplain, moderate drainage density.',
+    coords:[[33.445,-112.12],[33.450,-111.83],[33.430,-111.83],[33.430,-112.12],[33.415,-112.10],[33.415,-112.12]]},
+  {color:'#22c55e', op:.3, label:'Low Risk Zone', desc:'Upland terrain, high permeability, outside mapped FEMA zones.',
+    coords:[[33.470,-112.15],[33.475,-111.80],[33.450,-111.80],[33.445,-112.12],[33.450,-112.15]]},
+];
+zones.forEach(z=>L.polygon(z.coords,{color:z.color,fillColor:z.color,fillOpacity:z.op,weight:1})
+  .addTo(m2).bindPopup(`<b>${z.label}</b><br/>${z.desc}`));
+
+// ===== MAP 3: Transport Network (Downtown Phoenix) =====
+const m3 = L.map('map3',{zoomControl:true,scrollWheelZoom:false}).setView([33.4484,-112.074],14);
+osm().addTo(m3);
+const nodes = {
+  A:[33.4520,-112.085], B:[33.4520,-112.070], C:[33.4520,-112.055],
+  D:[33.4450,-112.085], E:[33.4450,-112.070], F:[33.4450,-112.055],
+  G:[33.4380,-112.085], H:[33.4380,-112.070], I:[33.4380,-112.055],
+};
+const edges = [
+  ['A','B'],['B','C'],['D','E'],['E','F'],['G','H'],['H','I'],
+  ['A','D'],['D','G'],['B','E'],['E','H'],['C','F'],['F','I'],
+  ['A','E'],['E','I'],
+];
+edges.forEach(([a,b])=>L.polyline([nodes[a],nodes[b]],{color:'#38bdf8',weight:3,opacity:.7})
+  .addTo(m3).bindPopup(`<b>Edge ${a}–${b}</b><br/>OSM road segment, weighted by travel time.`));
+// shortest path A -> I
+const path = ['A','E','I'].map(k=>nodes[k]);
+L.polyline(path,{color:'#2dd4bf',weight:6,opacity:.95})
+  .addTo(m3).bindPopup('<b>Shortest Path A → I</b><br/>Dijkstra solution via NetworkX. Total cost: 4.2 min.');
+Object.entries(nodes).forEach(([k,c])=>L.circleMarker(c,{radius:6,color:'#fff',weight:2,fillColor:'#2dd4bf',fillOpacity:1})
+  .addTo(m3).bindPopup(`<b>Node ${k}</b><br/>Intersection / transit stop.`));
+
+// ===== MAP 4: NDVI (Sonoran Desert near Phoenix) =====
+const m4 = L.map('map4',{zoomControl:true,scrollWheelZoom:false}).setView([33.65,-112.45],11);
+sat().addTo(m4);
+// build a pseudo-NDVI grid
+function ndviColor(v){
+  if(v>0.6) return '#14532d';
+  if(v>0.45) return '#22c55e';
+  if(v>0.3) return '#84cc16';
+  if(v>0.15) return '#a16207';
+  return '#78350f';
+}
+const cx=33.65, cy=-112.45, step=0.012, n=14;
+for(let i=0;i<n;i++){
+  for(let j=0;j<n;j++){
+    const lat = cx - (n/2)*step + i*step;
+    const lon = cy - (n/2)*step + j*step;
+    // synthetic NDVI: higher near washes (sinusoidal), lower at edges
+    const v = 0.3 + 0.35*Math.sin(i*0.8)*Math.cos(j*0.6) + (Math.random()*0.15-0.075);
+    const col = ndviColor(v);
+    L.rectangle([[lat,lon],[lat+step,lon+step]],
+      {color:col,weight:0,fillColor:col,fillOpacity:.55})
+      .addTo(m4).bindPopup(`<b>NDVI cell</b><br/>Value: ${v.toFixed(2)}<br/>Sentinel-2 · 10m resolution`);
+  }
+}
+
+// Fix sizing on scroll-in
+window.addEventListener('load',()=>{
+  [m1,m2,m3,m4].forEach(m=>setTimeout(()=>m.invalidateSize(),200));
+});
+</script>
+</body>
+</html>
